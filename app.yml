@@ -1,0 +1,240 @@
+prod:
+  audit:
+    conditions:
+      except_op:
+        logrus:
+          - "create"
+          - "update"
+          - "delete"
+          - "import"
+    elastic:
+      index_layout: "service-cpg-service-2006-01-02"
+      enabled: false
+    prometheus:
+      log_level: "warning"
+      force_mode: false
+      metrics_path: "/api/metrics"
+      enabled: false
+  rabbitmq:
+    enabled: false
+    routing:
+      - type: borrower
+        queue: borrower
+        exchange: crm_borrower
+        kind: direct
+        concurrently_count: 3
+        routing_keys:
+          - borrower-list
+  redis:
+    enabled: false
+  websocket:
+    enabled: false
+    base_url: http://localhost:8181
+    end_point: /ws/operator
+  gorm:
+    enabled: false
+    driver: "pgx"
+  gorm_pool:
+    enabled: false
+  finance_core_grpc:
+    enabled: false
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  borrower_grpc:
+    enabled: true
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  circuit_breaker:
+    enabled: true
+    list:
+      default:
+        timeout: 10
+        max_concurrent_requests: 30
+        request_volume_threshold: 5
+        sleep_window: 5
+        error_percent_threshold: 50
+  providers:
+    list:
+      cpg:
+        enabled: true
+        params:
+          gate_url: ${CPG_GATEWAY_URL}
+          scopes: openid
+          response_type: code
+          permissions: ${CPG_PERMISSIONS}
+          purposes: CREDIT
+          sysname: CREDIT
+          actions: ALL_ACTIONS_TO_DATA
+          expire: 120
+          client_id: ${CPG_CLIENT_ID}
+          client_secret: ${CPG_CLIENT_SECRET}
+          redirect_url: ${CPG_REDIRECT_URI}
+      smev:
+        enabled: false
+        params:
+          callback_url: ${SMEV_CALLBACK_URL}
+          client_id: ${SMEV_CLIENT_ID}
+          client_secret: ${SMEV_CLIENT_SECRET}
+          redirect_url: ${SMEV_REDIRECT_URI}
+
+# для запуска на тестовом стенде
+dev:
+  audit:
+    conditions:
+      except_op:
+        logrus:
+          - "create"
+          - "update"
+          - "delete"
+          - "import"
+    elastic:
+      enabled: false
+    prometheus:
+      enabled: false
+  rabbitmq:
+    enabled: false
+    routing:
+      - type: cpg
+        queue: cpg_auth
+        exchange: cpg_service
+        kind: topic
+        concurrently_count: 3
+        routing_keys:
+          - cpg.user-info
+  redis:
+    enabled: false
+  bun:
+    enabled: false
+  websocket:
+    enabled: true
+    base_url: http://websocket-service.service:8843
+    end_point: /ws/borrower
+  gorm:
+    enabled: false
+    driver: "pgx"
+  gorm_pool:
+    enabled: false
+  finance_core_grpc:
+    enabled: false
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  borrower_grpc:
+    enabled: true
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  circuit_breaker:
+    enabled: true
+    list:
+      default:
+        timeout: 10
+        max_concurrent_requests: 30
+        request_volume_threshold: 5
+        sleep_window: 5
+        error_percent_threshold: 50
+  providers:
+    list:
+      cpg:
+        enabled: true
+        params:
+          gate_url: ${CPG_GATEWAY_URL}
+          scopes: openid
+          response_type: code
+          permissions: ${CPG_PERMISSIONS}
+          purposes: CREDIT
+          sysname: CREDIT
+          actions: ALL_ACTIONS_TO_DATA
+          expire: 120
+          client_id: ${CPG_CLIENT_ID}
+          client_secret: ${CPG_CLIENT_SECRET}
+          redirect_url: ${CPG_REDIRECT_URI}
+      smev:
+        enabled: false
+        params:
+          callback_url: ${SMEV_CALLBACK_URL}
+          client_id: ${SMEV_CLIENT_ID}
+          client_secret: ${SMEV_CLIENT_SECRET}
+          redirect_url: ${SMEV_REDIRECT_URI}
+
+# для локального запуска
+local:
+  audit:
+    conditions:
+      except_op:
+        logrus:
+          - "create"
+          - "update"
+          - "delete"
+          - "import"
+    elastic:
+      enabled: false
+    prometheus:
+      enabled: false
+  rabbitmq:
+    enabled: true
+    routing:
+      - type: cpg
+        queue: cpg_auth
+        exchange: cpg_service
+        kind: topic
+        concurrently_count: 3
+        routing_keys:
+          - cpg.user-info
+  redis:
+    enabled: false
+  bun:
+    enabled: false
+  websocket:
+    enabled: false
+    base_url: http://localhost:8181
+    end_point: /ws/operator
+  gorm:
+    enabled: false
+    driver: "pgx"
+  gorm_pool:
+    enabled: false
+  finance_core_grpc:
+    enabled: false
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  borrower_grpc:
+    enabled: true
+    connection_settings:
+      timeout: 15s
+      attempts: 5
+  circuit_breaker:
+    enabled: true
+    list:
+      default:
+        timeout: 10
+        max_concurrent_requests: 30
+        request_volume_threshold: 5
+        sleep_window: 5
+        error_percent_threshold: 50
+  providers:
+    list:
+      cpg:
+        enabled: true
+        params:
+          gate_url: ${CPG_GATEWAY_URL}
+          scopes: openid
+          response_type: code
+          permissions: ${CPG_PERMISSIONS}
+          purposes: CREDIT
+          sysname: CREDIT
+          actions: ALL_ACTIONS_TO_DATA
+          expire: 120
+          client_id: ${CPG_CLIENT_ID}
+          client_secret: ${CPG_CLIENT_SECRET}
+          redirect_url: ${CPG_REDIRECT_URI}
+      smev:
+        enabled: false
+        params:
+          callback_url: ${SMEV_CALLBACK_URL}
+          client_id: ${SMEV_CLIENT_ID}
+          client_secret: ${SMEV_CLIENT_SECRET}
+          redirect_url: ${SMEV_REDIRECT_URI}

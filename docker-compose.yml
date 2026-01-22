@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: cpg_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: cpg_user
+      POSTGRES_PASSWORD: cpg_pass
+      POSTGRES_DB: cpg_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    container_name: cpg_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
